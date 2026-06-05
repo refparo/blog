@@ -1,0 +1,6 @@
+{
+  "devDependencies": {
+    "oxfmt": "^0.81.0",
+    "wrangler": "^4.171.0"
+  }
+}

@@ -1,0 +1,29 @@
+@layer layout {
+  #filter-container {
+    margin-bottom: 0.5rlh;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  #filter {
+    border-radius: 0.4em;
+    padding-left: 0.3em;
+    background: var(--bg-highlight);
+    font-weight: normal;
+    font-size: small;
+
+    a {
+      border-radius: 0 0.4em 0.4em 0;
+      padding: 0 0.125em;
+
+      &:hover {
+        background-color: var(--bg-highlight);
+      }
+
+      svg {
+        vertical-align: center;
+      }
+    }
+  }
+}
