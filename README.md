@@ -9,7 +9,7 @@
 - harfbuzz-utils
 - woff2
 - uv
-- `./blog prepare-fonts`
+- `./blog get-fonts`
 
 开发依赖：
 
@@ -21,6 +21,7 @@
 
 - 启动开发服务器：`./blog`
 - 格式化代码：`./blog format`
+- 子集化字体：`./blog subset-fonts`
 - 构建：`./blog build`
 - 部署：`./blog deploy`
 - 清理：`./blog clean`

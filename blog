@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-
 set -euo pipefail
 
 export TYPST_FONT_PATHS="${TYPST_FONT_PATHS:-fonts}"
 export TYPST_IGNORE_SYSTEM_FONTS="${TYPST_IGNORE_SYSTEM_FONTS:-true}"
 export TYPST_FEATURES="${TYPST_FEATURES:-html,bundle}"
 
-format() {
+case "${1:-watch}" in
+format)
   npx oxfmt
   typstyle -i content src bundle.typ
-}
+  ;;
 
-prepare-fonts() {
+get-fonts)
   mkdir -p fonts
   cd fonts
 
-  local urls=(
+  urls=(
     -O https://raw.githubusercontent.com/adobe-fonts/source-han-serif/2.003R/Variable/OTC/SourceHanSerif-VF.ttf.ttc
     -O https://raw.githubusercontent.com/adobe-fonts/source-han-sans/2.005R/Variable/OTC/SourceHanSans-VF.ttf.ttc
     -O https://raw.githubusercontent.com/adobe-fonts/source-serif/4.005R/VAR/SourceSerif4Variable-Roman.ttf
@@ -32,23 +32,26 @@ prepare-fonts() {
     -O https://raw.githubusercontent.com/notofonts/noto-fonts/ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansSymbols/NotoSansSymbols-Bold.ttf
     -O https://raw.githubusercontent.com/notofonts/noto-fonts/ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansSymbols2/NotoSansSymbols2-Regular.ttf
   )
-  curl -L -Z -C - "${urls[@]}"
+  curl -f -L -Z -C - "${urls[@]}"
   unzip -oj Charis-7.000.zip Charis-7.000/Charis-Regular.ttf
   unzip -oj Fira_Code_v6.2.zip variable_ttf/FiraCode-VF.ttf
 
-  [[ ! -e build/SourceHanSerif-VF.ttf.ttc || ! -e build/SourceHanSans-VF.ttf.ttc ]] \
-  && uvx --from chws-tool add-chws SourceHanSerif-VF.ttf.ttc SourceHanSans-VF.ttf.ttc
+  [[ -e build/SourceHanSerif-VF.ttf.ttc && -e build/SourceHanSans-VF.ttf.ttc ]] \
+    || uvx --from chws-tool add-chws SourceHanSerif-VF.ttf.ttc SourceHanSans-VF.ttf.ttc
+  ;;
 
-  local tempdir="$(mktemp -d)"
+subset-fonts)
+  tempdir="$(mktemp -d)"
   trap "rm -rf '$tempdir'" EXIT
   typst compile --format=bundle \
     --input commit=$(git rev-parse HEAD) \
     --input skip-fonts=true \
-    ../bundle.typ "$tempdir"
+    bundle.typ "$tempdir"
   find "$tempdir" -type f -exec grep -Iq . {} \; -print0 | xargs -0 cat >| "$tempdir/full-text.txt"
 
+  cd fonts
   mkdir -p subsets
-  local files=(
+  files=(
     SourceSerif4Variable-Roman.ttf
     SourceSerif4Variable-Italic.ttf
     NotoNaskhArabic-Regular.ttf
@@ -64,50 +67,56 @@ prepare-fonts() {
     NotoSansSymbols2-Regular.ttf
   )
   for f in "${files[@]}"; do
-    [[ -e subsets/$f ]] && continue
+    [[ -e $f ]] || {
+      echo >&2 "Error: Some font files are missing! Run \`$0 get-fonts\` first!"
+      exit 1
+    }
+    [[ ! -e subsets/$f ]] || continue
     hb-subset $f --text-file "$tempdir/full-text.txt" --output-file subsets/$f
     woff2_compress subsets/$f
   done
 
-  local files=(
+  files=(
     build/SourceHanSerif-VF.ttf.ttc
     build/SourceHanSans-VF.ttf.ttc
   )
   for f in "${files[@]}"; do
-    [[ -e subsets/$(basename -s .ttc $f) ]] && continue
+    [[ ! -e subsets/$(basename -s .ttc $f) ]] || continue
     hb-subset $f --face-index 2 --text-file "$tempdir/full-text.txt" --output-file subsets/$(basename -s .ttc $f)
     woff2_compress subsets/$(basename -s .ttc $f)
   done
-}
+  ;;
 
-build() {
-  clean
+build)
+  rm -rf dist
   typst compile --format=bundle \
     --input commit=$(git rev-parse HEAD) \
     bundle.typ dist
-}
+  ;;
 
-watch() {
-  local tempdir="$(mktemp -d)"
+watch)
+  tempdir="$(mktemp -d)"
   trap "rm -rf '$tempdir'" EXIT
   typst watch --format=bundle \
     --input commit=$(git rev-parse HEAD) \
     bundle.typ "$tempdir"
-}
+  ;;
 
-clean() {
-  rm -rf dist
-}
+clean)
+  rm -rf dist fonts/subsets
+  ;;
 
-deploy() {
+deploy)
+  rm -rf fonts/subsets
+  git stash -u
+  trap "git stash pop || true" EXIT
+  "$0" subset-fonts
+  "$0" build
   npx wrangler pages deploy dist --project-name blog
-}
+  ;;
 
-subcommand="${1:-watch}"
-if command -v "$subcommand" > /dev/null; then
-  shift
-  "$subcommand" "$@"
-else
-  echo "Usage: $0 {format|prepare-fonts|build|watch|clean}" >&2
+*)
+  echo >&2 "Usage: $0 {format|get-fonts|subset-fonts|build|watch|clean}"
   exit 1
-fi
+  ;;
+esac
