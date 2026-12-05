@@ -543,10 +543,10 @@
   }
 
   * {
-    scroll-margin: 2rem;
+    scroll-margin-top: 2rem;
 
     @media (max-width: calc(30em / 0.6 + 3em)) {
-      scroll-margin: 3.5rem;
+      scroll-margin-top: 3.5rem;
     }
   }
 
