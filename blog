@@ -47,7 +47,10 @@ subset-fonts)
     --input commit=$(git rev-parse HEAD) \
     --input skip-fonts=true \
     bundle.typ "$tempdir"
-  find "$tempdir" -type f -exec grep -Iq . {} \; -print0 | xargs -0 cat >| "$tempdir/full-text.txt"
+  chars="$(
+    find "$tempdir" -type f -exec grep -Iq . {} \; -print0 |
+      xargs -0 cat | fold -w1 | LC_ALL=C sort -u | tr -d '\n'
+  )"
 
   cd fonts
   mkdir -p subsets
@@ -72,7 +75,7 @@ subset-fonts)
       exit 1
     }
     [[ ! -e subsets/$f ]] || continue
-    hb-subset $f --text-file "$tempdir/full-text.txt" --output-file subsets/$f
+    hb-subset $f --text "$chars" --output-file subsets/$f
     woff2_compress subsets/$f
   done
 
@@ -82,7 +85,7 @@ subset-fonts)
   )
   for f in "${files[@]}"; do
     [[ ! -e subsets/$(basename -s .ttc $f) ]] || continue
-    hb-subset $f --face-index 2 --text-file "$tempdir/full-text.txt" --output-file subsets/$(basename -s .ttc $f)
+    hb-subset $f --face-index 2 --text "$chars" --output-file subsets/$(basename -s .ttc $f)
     woff2_compress subsets/$(basename -s .ttc $f)
   done
   ;;
