@@ -205,6 +205,7 @@
   header: [],
   outline: false,
   content: [],
+  page-turner: [],
   copyright: [],
   license: [],
   links: (),
@@ -218,6 +219,7 @@
   assert-type(header, std.content)
   assert-type(outline, bool)
   assert-type(content, std.content)
+  assert-type(page-turner, std.content)
   assert-type(copyright, str)
   assert-type(license, std.content)
   assert-type(links, (array: std.content))
@@ -277,6 +279,9 @@
         }
         if content != [] {
           html.div(class: "prose", prose-style(content))
+        }
+        if page-turner != [] {
+          html.nav(id: "page-turner", aria-label: "翻页", page-turner)
         }
       })
       html.footer({

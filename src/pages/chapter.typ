@@ -47,28 +47,47 @@
 
 #let setup-chapter(bundle) = setup-page-type(
   "chapter",
-  page => with-config(config => page-template(
-    title: page.title + " - " + config.title, // TODO
-    author: config.author,
-    tags: page.tags,
-    description: page.description,
-    favicon: config.favicon,
-    header: {
-      html.h1(page.title)
+  page => {
+    let collection = query-page-by-path(
+      page.document.path.find(regex(`^/[^/]+/`.text)) + "index.html",
+    )
+    with-config(config => page-template(
+      title: page.title + " - " + collection.title + " - " + config.title,
+      author: config.author,
+      tags: page.tags,
+      description: page.description,
+      favicon: config.favicon,
+      header: {
+        html.h1(page.title)
 
-      page-metadata(page)
-    },
-    outline: page.outline,
-    content: page.content,
-    copyright: config.copyright,
-    license: {
-      query-page-by-path(
-        page.document.path.find(regex(`^/[^/]+/`.text)) + "index.html",
-      ).license
-    },
-    links: config.links,
-  )),
+        page-metadata(page)
+      },
+      outline: page.outline,
+      content: page.content,
+      page-turner: {
+        let idx = collection.chapters.position(it => it == page)
+        let prev = if idx > 0 { collection.chapters.at(idx - 1) } else { none }
+        let next = collection.chapters.at(idx + 1, default: none)
+        []
+        if prev != none {
+          html.a(
+            rel: "prev",
+            href: prev.document.path.trim("index.html", at: end, repeat: false),
+            [« 上一页：#prev.title],
+          )
+        }
+        if next != none {
+          html.a(
+            rel: "next",
+            href: next.document.path.trim("index.html", at: end, repeat: false),
+            [下一页：#next.title »],
+          )
+        }
+      },
+      copyright: config.copyright,
+      license: collection.license,
+      links: config.links,
+    ))
+  },
   bundle,
 )
-
-// TODO 翻页按钮

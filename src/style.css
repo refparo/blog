@@ -377,6 +377,7 @@
       ". breadcrumb . . ."
       ". header header header ."
       [content-row] ". . . outline ."
+      ". page-turner . . ."
       ". footer . . ."
       / 1fr
       [content-col]
@@ -400,6 +401,7 @@
         ". header ."
         "outline outline outline"
         [content-row] ". . ."
+        ". page-turner ."
         ". footer ."
         / 1fr
         [content-col]
@@ -621,6 +623,18 @@
           background-color: var(--bg-highlight);
         }
       }
+    }
+  }
+
+  /* Page Turner */
+  #page-turner {
+    grid-area: page-turner;
+    margin-top: 1lh;
+    display: flex;
+
+    > [rel="next"] {
+      margin-left: auto;
+      text-align: right;
     }
   }
 

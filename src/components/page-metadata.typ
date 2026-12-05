@@ -15,7 +15,8 @@
       page
         .tags
         .map(tag => html.a(
-          href: "/?tag=" + tag + "#filter",
+          rel: "tag",
+          href: "/#tag:" + tag,
           "#" + tag,
         ))
         .join(" "),
