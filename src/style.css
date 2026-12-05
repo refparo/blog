@@ -360,19 +360,24 @@
     scrollbar-gutter: stable both-edges;
   }
 
+  @property --widescreen {
+    syntax: "true | false";
+    inherits: false;
+    initial-value: true;
+  }
+
+  @property --t {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+
   body {
     margin: 0.25lh 0;
 
     display: grid;
-    --widescreen: true;
-    --width-progress: calc(
-      0.6 - progress(100vw, calc(30em / 0.6 + 3em), calc(42em / 0.5 + 3em)) *
-        0.1
-    );
-    --content-width: min(
-      42em,
-      round(down, calc((100vw - 3em) * var(--width-progress)), 1em)
-    );
+    /* interpolate between 24em + 12em = 80% .. 42em + 21em = 80% */
+    --t: progress(80vw, 39em, 63em);
     grid-template:
       ". breadcrumb . . ."
       ". header header header ."
@@ -381,21 +386,16 @@
       ". footer . . ."
       / 1fr
       [content-col]
-      var(--content-width)
+      round(down, calc(27em + 15em * var(--t)), 1em)
       1em
-      min(
-        21em,
-        round(down, calc((100vw - var(--content-width) - 3em) / 2), 1em)
-      )
+      round(down, calc(12em + 9em * var(--t)), 1em)
       1fr;
     column-gap: 0.5em;
 
-    @media (max-width: calc(30em / 0.6 + 3em)) {
+    @media (max-width: calc(39em / 0.8)) {
       --widescreen: false;
-      --width-progress: calc(
-        1 - progress(100vw, calc(21em / 0.9 + 2em), calc(30em / 0.6 + 3em)) *
-          0.2
-      );
+      /* interpolate between 30em + 2em = 100% .. 39em = 80% */
+      --t: progress(100vw, 32em, 39em / 0.8);
       grid-template:
         ". breadcrumb ."
         ". header ."
@@ -405,7 +405,7 @@
         ". footer ."
         / 1fr
         [content-col]
-        round(down, calc((100vw - 3em) * var(--width-progress) + 2em), 1em)
+        round(down, min(calc(30em + 9em * var(--t)), calc(100vw - 2em)), 1em)
         1fr;
     }
   }
@@ -505,7 +505,7 @@
       padding: 0 0.5em 0.25rlh;
     }
 
-    @media (max-width: calc(30em / 0.6 + 3em)) {
+    @media (max-width: calc(39em / 0.8)) {
       top: -2px;
       margin-bottom: 1rlh;
       display: grid;
@@ -552,7 +552,7 @@
   * {
     scroll-margin-top: 2rem;
 
-    @media (max-width: calc(30em / 0.6 + 3em)) {
+    @media (max-width: calc(39em / 0.8)) {
       scroll-margin-top: 3.5rem;
     }
   }
