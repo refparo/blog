@@ -615,12 +615,26 @@
 
       > details > summary {
         padding: 0.25rlh 0.5rem;
+        display: flex;
+        align-items: center;
         font-family: var(--font-cjk-sans);
         font-size: smaller;
 
         &:hover {
           color: var(--fg-text);
           background-color: var(--bg-highlight);
+        }
+
+        &::before {
+          content: "▶";
+          width: 1em;
+          margin-right: 0.5em;
+          font-variant-emoji: text;
+          font-size: xx-small;
+        }
+
+        [open] > &::before {
+          content: "▼";
         }
       }
     }

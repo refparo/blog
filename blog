@@ -64,9 +64,10 @@ subset-fonts)
     --input skip-fonts=true \
     bundle.typ "$tempdir"
   chars="$(
-    find "$tempdir" -name '*.html' -exec cat {} + |
-      xq -q "body, script" |
-      fold -w1 | LC_ALL=C sort -u | tr -d '\n'
+    {
+      find "$tempdir" -name '*.html' -exec cat {} + | xq -q "body, script"
+      echo "*"
+    } | fold -w1 | LC_ALL=C sort -u | tr -d '\n'
   )"
   latn_chars="$(
     find "$tempdir" -name '*.html' -exec cat {} + |
@@ -79,10 +80,12 @@ subset-fonts)
       fold -w1 | LC_ALL=C sort -u | tr -d '\n'
   )"
   cjk_sans_chars="$(
-    find "$tempdir" -name '*.html' -exec cat {} + |
-      xq -q "strong:not(code *), code, h1, figcaption, summary" |
-      fold -w1 | LC_ALL=C sort -u | tr -d '\n'
-  )◀▼"
+    {
+      find "$tempdir" -name '*.html' -exec cat {} + |
+        xq -q "strong:not(code *), code, h1, figcaption, summary"
+      echo "▶◀▼"
+    } | fold -w1 | LC_ALL=C sort -u | tr -d '\n'
+  )"
 
   cd fonts
   mkdir -p subsets
