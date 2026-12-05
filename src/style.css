@@ -93,7 +93,7 @@
       "Noto Color Emoji", "Noto Sans Math", "Noto Sans Symbols",
       "Noto Sans Symbols 2";
     --font-cjk: "Source Han Serif VF", var(--font-symbols), serif;
-    --font-cjk-sans: "Source Han Sans VF", var(--font-symbols), serif;
+    --font-cjk-sans: "Source Han Sans VF", var(--font-symbols), sans-serif;
 
     --font-latn: "Source Serif VF", var(--font-symbols), serif;
 
