@@ -1,7 +1,7 @@
 #import "/src/lib.typ": date, post
 #show: post.with(
   title: "边际条件",
-  description: "软件未经测试，请谨慎使用。",
+  description: "本软件为硬件附赠产品，不提供任何担保。",
   tags: "小说",
   published: date("2021-04-07"),
 )

@@ -1,7 +1,7 @@
 #import "/src/lib.typ": date, post
 #show: post.with(
   title: "风中沉没",
-  description: "死是温柔的夏夜。",
+  description: "回到那个温柔的夏夜。",
   tags: "小说",
   published: date("2022-05-07"),
 )
