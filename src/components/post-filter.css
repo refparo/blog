@@ -1,5 +1,5 @@
 @layer layout {
-  #filter-container {
+  :has(> #filter) {
     margin-bottom: 0.5rlh;
     display: flex;
     justify-content: space-between;
@@ -13,12 +13,17 @@
     font-weight: normal;
     font-size: small;
 
-    a {
+    button {
+      margin-left: 0.125em;
       border-radius: 0 0.4em 0.4em 0;
+      border: none;
       padding: 0 0.125em;
+      color: var(--fg-link);
+      background: none;
 
       &:hover {
-        background-color: var(--bg-highlight);
+        color: var(--fg-link-hover);
+        background: var(--bg-highlight);
       }
 
       svg {

@@ -4,22 +4,20 @@
 
 #let listing(
   pages,
+  id: none,
   limit: none,
-  tags: false,
-) = html.ul(class: "listing", {
-  assert-type(pages, array)
-  assert-type(limit, (int, none))
-  assert-type(tags, bool)
+) = html.ul(
+  ..if id != none { (id: id) },
+  class: "listing",
+  {
+    assert-type(pages, array)
+    assert-type(id, (str, none))
+    assert-type(limit, (int, none))
 
-  limit = if limit == none { pages.len() } else { limit }
+    limit = if limit == none { pages.len() } else { limit }
 
-  for page in pages.slice(0, limit) {
-    html.elem(
-      "li",
-      attrs: if tags and page.tags.len() > 0 {
-        (data-tags: page.tags.join(" "))
-      } else { (:) },
-      {
+    for page in pages.slice(0, limit) {
+      html.li({
         html.a(
           class: "title",
           href: page.document.path.trim("index.html", at: end, repeat: false),
@@ -33,8 +31,9 @@
         if page.updated != none {
           meta-fields.push(html.span[#page.updated.display() 更新])
         }
-        if tags and page.tags != () {
+        if page.tags != () {
           meta-fields.push(html.span(
+            class: "tags",
             page
               .tags
               .map(tag => html.a(href: "#tag:" + tag, "#" + tag))
@@ -48,22 +47,20 @@
         if page.description != none {
           html.div(class: "description", page.description)
         }
-      },
-    )
-  }
+      })
+    }
 
-  if pages.len() > limit {
-    html.li(
-      html.details({
+    if pages.len() > limit {
+      html.li(html.details({
         html.summary[展开全部]
-        listing(pages.slice(limit), tags: tags)
-      }),
-    )
-  }
-})
+        listing(pages.slice(limit))
+      }))
+    }
+  },
+)
 
 #let posts-listing() = context {
-  html.div(id: "filter-container")[
+  html.div[
     = 文章
     #html.div(id: "filter", html.noscript[
       需要启用 JavaScript 才能按标签筛选，当前已显示完整列表。
@@ -75,7 +72,7 @@
     .sorted(key: it => it.published)
     .rev()
 
-  listing(posts, limit: 5, tags: true)
+  listing(posts, id: "post-list", limit: 5)
 
   hoist-head("post-filter", {
     html.style(read("post-filter.css"))

@@ -1,33 +1,45 @@
 const crossIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
 
-const listing = document.querySelector(".listing");
-const listingOriginalHTML = listing.innerHTML;
+const { some, filter } = Array.prototype;
+
+const listing = document.querySelector("#post-list");
+const listingOriginalChildren = Array.from(listing.children);
+const details = listing.querySelector(".listing");
+const detailsOriginalChildren = Array.from(details.children);
+
+const items = listing.querySelectorAll("li:has(> .title)");
 
 const filterElem = document.querySelector("#filter");
-const filterElemOriginalHTML = filterElem.innerHTML;
+const filterElemOriginalChildren = Array.from(filterElem.childNodes);
 
-onHashChange(false);
-window.addEventListener("hashchange", onHashChange);
+filterPostList();
+window.addEventListener("hashchange", filterPostList);
 
-function onHashChange(undoChange = true) {
+function filterPostList() {
   if (location.hash.startsWith("#tag:")) {
     const tag = decodeURIComponent(location.hash.slice("#tag:".length));
 
-    const items = listing.querySelectorAll(".listing > li");
     listing.replaceChildren(
-      ...Array.prototype.filter.call(items, (el) =>
-        el.dataset.tags?.split(" ").includes(tag),
-      ),
+      ...filter.call(items, (el) => {
+        const tags = el.querySelector(".tags");
+        if (!tags) return false;
+        return some.call(tags.children, (it) => it.textContent.slice(1) == tag);
+      }),
     );
 
-    filterElem.innerHTML = `
-      正在筛选标签：#${tag}
-      <a href="#filter" aria-label="取消筛选">${crossIcon}</a>
-    `;
-
+    filterElem.textContent = `正在筛选标签：#${tag}`;
+    const cancelBtn = document.createElement("button");
+    cancelBtn.ariaLabel = "取消筛选";
+    cancelBtn.innerHTML = crossIcon;
+    cancelBtn.addEventListener("click", () => {
+      history.replaceState(null, "", location.pathname + location.search);
+      filterPostList();
+    });
+    filterElem.appendChild(cancelBtn);
     filterElem.scrollIntoView();
-  } else if (undoChange) {
-    listing.innerHTML = listingOriginalHTML;
-    filterElem.innerHTML = filterElemOriginalHTML;
+  } else {
+    listing.replaceChildren(...listingOriginalChildren);
+    details.replaceChildren(...detailsOriginalChildren);
+    filterElem.replaceChildren(...filterElemOriginalChildren);
   }
 }
