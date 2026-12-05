@@ -239,8 +239,8 @@
       aside,
       blockquote,
       div[role="note"],
-      figure:not([data-kind="image"], [data-kind="table"], [data-kind="raw"]),
-      li
+      figure:not([data-kind="image"], [data-kind="table"], [data-kind="raw"])
+      /* TODO handle wide lists if we have them in the future */
     )
     > :is(
       p,
