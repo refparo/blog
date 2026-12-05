@@ -480,25 +480,24 @@
     }
 
     summary {
-      display: block;
-    }
-
-    h2 {
       padding: 0.25rlh 0.5em;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: large;
       font-family: var(--font-cjk-sans);
-    }
 
-    h2::after {
-      font-size: medium;
-      content: "◀";
-    }
+      h2 {
+        font-size: large;
+      }
 
-    details[open] h2::after {
-      content: "▼";
+      &::after {
+        font-size: medium;
+        content: "◀";
+      }
+
+      details[open] > &::after {
+        content: "▼";
+      }
     }
 
     details[open]::details-content {
@@ -525,11 +524,17 @@
 
       summary {
         grid-column: 1 / -1;
+        padding: 0.25rlh 0;
         display: grid;
         grid-template-columns: subgrid;
 
         h2 {
-          grid-column: 2;
+          grid-area: 1 / content-col;
+        }
+
+        &::after {
+          grid-area: 1 / content-col;
+          justify-self: right;
         }
       }
     }
