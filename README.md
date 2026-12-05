@@ -16,6 +16,7 @@
 
 - npm
 - `npm i`
+- `npx playwright install`
 - [typstyle](https://github.com/typstyle-rs/typstyle)
 
 ## 开发
@@ -24,6 +25,7 @@
 - 格式化代码：`./blog format`
 - 子集化字体：`./blog subset-fonts`
 - 构建：`./blog build`
+- 测试：`./blog test`
 - 部署：`./blog deploy`
 - 清理：`./blog clean`
 

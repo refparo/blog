@@ -149,8 +149,8 @@ watch)
     bundle.typ "$tempdir"
   ;;
 
-clean)
-  rm -rf dist fonts/subsets
+test)
+  npx playwright test
   ;;
 
 deploy)
@@ -160,6 +160,10 @@ deploy)
   "$0" subset-fonts
   "$0" build
   npx wrangler pages deploy dist --project-name blog
+  ;;
+
+clean)
+  rm -rf dist fonts/subsets
   ;;
 
 *)
