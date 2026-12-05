@@ -51,7 +51,7 @@ prepare-fonts)
   unzip -oj downloads/Fira_Code_v6.2.zip variable_ttf/FiraCode-VF.ttf -d fonts/unsubsetted/
   cp downloads/*.{ttf,ttc} fonts/unsubsetted/
 
-  uvx --from chws-tool add-chws -o fonts/unsubsetted/ \
+  SOURCE_DATE_EPOCH=0 uvx --from chws-tool add-chws -o fonts/unsubsetted/ \
     downloads/SourceHanSerif-VF.ttf.ttc \
     downloads/SourceHanSans-VF.ttf.ttc
   ;;
