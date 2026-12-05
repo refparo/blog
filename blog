@@ -1,19 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-export TYPST_FONT_PATHS="${TYPST_FONT_PATHS:-fonts}"
+export TYPST_FONT_PATHS="${TYPST_FONT_PATHS:-fonts/unsubsetted}"
 export TYPST_IGNORE_SYSTEM_FONTS="${TYPST_IGNORE_SYSTEM_FONTS:-true}"
 export TYPST_FEATURES="${TYPST_FEATURES:-html,bundle}"
 
 case "${1:-watch}" in
-format)
-  npx oxfmt
-  typstyle -i content src bundle.typ
-  ;;
+download-assets)
+  ! sha256sum -c --status downloads.sha256 || {
+    echo >&2 "Assets are already complete"
+    exit 0
+  }
 
-get-fonts)
-  mkdir -p fonts
-  cd fonts
+  mkdir -p downloads
 
   urls=(
     -O https://raw.githubusercontent.com/adobe-fonts/source-han-serif/2.003R/Variable/OTC/SourceHanSerif-VF.ttf.ttc
@@ -32,12 +31,29 @@ get-fonts)
     -O https://raw.githubusercontent.com/notofonts/noto-fonts/ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansSymbols/NotoSansSymbols-Bold.ttf
     -O https://raw.githubusercontent.com/notofonts/noto-fonts/ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansSymbols2/NotoSansSymbols2-Regular.ttf
   )
-  curl -f -L -Z -C - "${urls[@]}"
-  unzip -oj Charis-7.000.zip Charis-7.000/Charis-Regular.ttf
-  unzip -oj Fira_Code_v6.2.zip variable_ttf/FiraCode-VF.ttf
+  curl -f -L -Z -C - "${urls[@]}" --output-dir downloads
 
-  [[ -e build/SourceHanSerif-VF.ttf.ttc && -e build/SourceHanSans-VF.ttf.ttc ]] \
-    || uvx --from chws-tool add-chws SourceHanSerif-VF.ttf.ttc SourceHanSans-VF.ttf.ttc
+  sha256sum -c --quiet downloads.sha256 || {
+    echo >&2 "ERROR: Some files can't be validated"
+    echo >&2 "There may be an error during download, or the checksum need to be updated"
+    exit 1
+  }
+  ;;
+
+update-checksum)
+  sha256sum downloads/* >| downloads.sha256
+  ;;
+
+prepare-fonts)
+  mkdir -p fonts/unsubsetted
+
+  unzip -oj downloads/Charis-7.000.zip Charis-7.000/Charis-Regular.ttf -d fonts/unsubsetted/
+  unzip -oj downloads/Fira_Code_v6.2.zip variable_ttf/FiraCode-VF.ttf -d fonts/unsubsetted/
+  cp downloads/*.{ttf,ttc} fonts/unsubsetted/
+
+  uvx --from chws-tool add-chws -o fonts/unsubsetted/ \
+    downloads/SourceHanSerif-VF.ttf.ttc \
+    downloads/SourceHanSans-VF.ttf.ttc
   ;;
 
 subset-fonts)
@@ -48,15 +64,40 @@ subset-fonts)
     --input skip-fonts=true \
     bundle.typ "$tempdir"
   chars="$(
-    find "$tempdir" -type f -exec grep -Iq . {} \; -print0 |
-      xargs -0 cat | fold -w1 | LC_ALL=C sort -u | tr -d '\n'
+    find "$tempdir" -name '*.html' -exec cat {} + |
+      xq -q "body, script" |
+      fold -w1 | LC_ALL=C sort -u | tr -d '\n'
   )"
+  latn_chars="$(
+    find "$tempdir" -name '*.html' -exec cat {} + |
+      xq -q '[lang]:not([lang|=zh], [lang|=ja], [lang|=ko], [lang$="-fonipa"], [lang*="-fonipa-"])' |
+      fold -w1 | LC_ALL=C sort -u | tr -d '\n'
+  )"
+  latn_italic_chars="$(
+    find "$tempdir" -name '*.html' -exec cat {} + |
+      xq -q "em:not(code *)" |
+      fold -w1 | LC_ALL=C sort -u | tr -d '\n'
+  )"
+  cjk_sans_chars="$(
+    find "$tempdir" -name '*.html' -exec cat {} + |
+      xq -q "strong:not(code *), code, h1, figcaption, summary" |
+      fold -w1 | LC_ALL=C sort -u | tr -d '\n'
+  )◀▼"
 
   cd fonts
   mkdir -p subsets
+
+  function subset-and-compress {
+    local input_font="$1"
+    local subset_font="${1%.ttc}"
+    local chars="$2"
+    shift 2
+
+    hb-subset "unsubsetted/$input_font" --text "$chars" --output-file "subsets/$subset_font" "$@"
+    woff2_compress "subsets/$subset_font"
+  }
+
   files=(
-    SourceSerif4Variable-Roman.ttf
-    SourceSerif4Variable-Italic.ttf
     NotoNaskhArabic-Regular.ttf
     NotoSerifDevanagari-Regular.ttf
     NotoSerifGeorgian-Regular.ttf
@@ -70,24 +111,24 @@ subset-fonts)
     NotoSansSymbols2-Regular.ttf
   )
   for f in "${files[@]}"; do
-    [[ -e $f ]] || {
-      echo >&2 "Error: Some font files are missing! Run \`$0 get-fonts\` first!"
-      exit 1
-    }
-    [[ ! -e subsets/$f ]] || continue
-    hb-subset $f --text "$chars" --output-file subsets/$f
-    woff2_compress subsets/$f
+    subset-and-compress $f "$chars"
   done
 
-  files=(
-    build/SourceHanSerif-VF.ttf.ttc
-    build/SourceHanSans-VF.ttf.ttc
-  )
-  for f in "${files[@]}"; do
-    [[ ! -e subsets/$(basename -s .ttc $f) ]] || continue
-    hb-subset $f --face-index 2 --text "$chars" --output-file subsets/$(basename -s .ttc $f)
-    woff2_compress subsets/$(basename -s .ttc $f)
-  done
+  subset-and-compress SourceSerif4Variable-Roman.ttf "$latn_chars"
+  subset-and-compress SourceSerif4Variable-Italic.ttf "$latn_italic_chars"
+  subset-and-compress SourceHanSerif-VF.ttf.ttc "$chars" --face-index 2
+  subset-and-compress SourceHanSans-VF.ttf.ttc "$cjk_sans_chars" --face-index 2
+  ;;
+
+prepare)
+  "$0" download-assets
+  "$0" prepare-fonts
+  "$0" subset-fonts
+  ;;
+
+format)
+  npx oxfmt
+  typstyle -i content src bundle.typ
   ;;
 
 build)
@@ -119,7 +160,7 @@ deploy)
   ;;
 
 *)
-  echo >&2 "Usage: $0 {format|get-fonts|subset-fonts|build|watch|clean}"
+  echo >&2 "Subcommand $1 doesn't exist"
   exit 1
   ;;
 esac

@@ -9,7 +9,8 @@
 - harfbuzz-utils
 - woff2
 - uv
-- `./blog get-fonts`
+- [xq](https://github.com/sibprogrammer/xq)
+- `./blog prepare`
 
 开发依赖：
 

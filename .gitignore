@@ -3,6 +3,7 @@
 /node_modules
 
 # downloaded assets
+/downloads
 /fonts
 
 # generated blog output
