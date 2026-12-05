@@ -574,8 +574,9 @@
 
     > li {
       padding: 0.25lh 0.5em;
-      display: grid;
-      grid: auto-flow / auto auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
       align-items: center;
       gap: 0.125lh 1em;
 
@@ -588,7 +589,6 @@
       }
 
       > .title {
-        justify-self: start;
         font-family: var(--font-cjk-sans);
 
         &:hover {
@@ -597,15 +597,12 @@
       }
 
       > .meta {
-        justify-self: end;
-        display: flex;
-        gap: 0.5em;
         color: var(--fg-text-low);
         font-size: smaller;
       }
 
       > .description {
-        grid-column: 1 / -1;
+        flex-basis: 100%;
         font-size: smaller;
       }
 

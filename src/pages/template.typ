@@ -285,7 +285,7 @@
           if license != [] [ · #license]
         })
         if links != () {
-          html.p(id: "links", links.join(" · "))
+          html.p(links.join(" · "))
         }
       })
     })

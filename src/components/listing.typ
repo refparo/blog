@@ -42,7 +42,7 @@
           ))
         }
         if meta-fields.len() > 0 {
-          html.div(class: "meta", meta-fields.join([ ]))
+          html.div(class: "meta", meta-fields.join([ · ]))
         }
 
         if page.description != none {
