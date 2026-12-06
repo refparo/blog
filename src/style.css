@@ -239,7 +239,8 @@
   }
 
   .fn-ref {
-    font-size: calc(5 / 6 * 100%);
+    font-size: 75%;
+    line-height: 1;
     vertical-align: super;
   }
 
