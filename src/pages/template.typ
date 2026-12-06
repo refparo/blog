@@ -35,7 +35,7 @@
     if page != none {
       items.push(link(
         page.document.path.slice(0, -"index.html".len()),
-        if i == 0 { html.span(id: "moon", aria-label: "圆月") } + page.title,
+        if i == 0 { html.span(id: "moon", aria-hidden: true) } + page.title,
       ))
     }
   }
