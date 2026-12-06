@@ -154,9 +154,10 @@ test)
   ;;
 
 deploy)
-  rm -rf fonts/subsets
-  git stash -u
-  trap "git stash pop || true" EXIT
+  git diff HEAD --quiet || {
+    echo >&2 "There are uncommitted changes!"
+    exit 1
+  }
   "$0" subset-fonts
   "$0" build
   npx wrangler pages deploy dist --project-name blog
