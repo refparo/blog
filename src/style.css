@@ -177,7 +177,22 @@
 
   /* Inline elements */
 
-  a[href] {
+  button {
+    border: 1px solid var(--fg-border);
+    background: var(--bg-fill);
+
+    &:hover {
+      border-color: var(--fg-text);
+      background: var(--bg-highlight);
+    }
+
+    &.link {
+      all: unset;
+    }
+  }
+
+  a[href],
+  button.link {
     color: var(--fg-link);
     text-decoration: none;
     cursor: pointer;

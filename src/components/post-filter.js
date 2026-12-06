@@ -29,6 +29,7 @@ function filterPostList() {
 
     filterElem.textContent = `正在筛选标签：#${tag}`;
     const cancelBtn = document.createElement("button");
+    cancelBtn.className = "link";
     cancelBtn.ariaLabel = "取消筛选";
     cancelBtn.innerHTML = crossIcon;
     cancelBtn.addEventListener("click", () => {

@@ -9,6 +9,7 @@
   #filter {
     border-radius: 0.4em;
     padding-left: 0.3em;
+    display: flex;
     background: var(--bg-highlight);
     font-weight: normal;
     font-size: small;
@@ -18,16 +19,13 @@
       border-radius: 0 0.4em 0.4em 0;
       border: none;
       padding: 0 0.125em;
-      color: var(--fg-link);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       background: none;
 
       &:hover {
-        color: var(--fg-link-hover);
         background: var(--bg-highlight);
-      }
-
-      svg {
-        vertical-align: center;
       }
     }
   }
