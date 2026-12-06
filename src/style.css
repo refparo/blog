@@ -85,6 +85,11 @@
     background-color: var(--bg-highlight);
   }
 
+  :focus-visible {
+    outline: 2px solid var(--fg-link);
+    border-radius: 2px;
+  }
+
   /* Typography */
 
   :root {
@@ -188,6 +193,7 @@
 
     &.link {
       all: unset;
+      outline: revert-rule;
     }
   }
 
@@ -371,6 +377,8 @@
   /* See https://www.joshwcomeau.com/css/full-bleed/ */
 
   :root {
+    /* ensure overflow property on body won't be merged into :root */
+    overflow-x: clip;
     scroll-behavior: smooth;
     scrollbar-gutter: stable both-edges;
   }
@@ -389,6 +397,8 @@
 
   body {
     margin: 0.25lh 0;
+    /* do not make body a scroll container */
+    overflow-x: clip;
 
     display: grid;
     /* interpolate between 24em + 12em = 80% .. 42em + 21em = 80% */
@@ -489,13 +499,12 @@
 
     details {
       max-height: calc(100vh - 4rem - 4px);
-      overflow: hidden;
       display: flex;
       flex-direction: column;
     }
 
     summary {
-      padding: 0.25rlh 0.5em;
+      padding: 0.25rlh 0.5em 0.125rlh;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -517,7 +526,7 @@
 
     details[open]::details-content {
       overflow-y: auto;
-      padding: 0 0.5em 0.25rlh;
+      padding: 0.125rlh 0.5em 0.25rlh;
     }
 
     @media (max-width: calc(39em / 0.8)) {

@@ -18,7 +18,6 @@ header {
   );
   width: 100vw;
   height: calc((8rlh + 5rem + 15rlh) * var(--scale));
-  overflow: hidden;
 }
 
 #sky {
@@ -95,8 +94,6 @@ header {
 }
 
 .prose {
-  overflow: hidden;
-
   &::before {
     content: "";
     position: relative;
