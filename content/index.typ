@@ -4,12 +4,7 @@
 #show: special-page.with(
   title: "浸月之海",
   description: "Paro 的博客",
-  header: {
-    html.div(id: "sky", role: "img", aria-label: "圆月高悬的夜空", {
-      html.div(id: "moon")
-      html.div(id: "horizon")
-    })
-  },
+  header: html.div(id: "sky", role: "img", aria-label: "圆月高悬的夜空"),
 )
 
 #hoist-head("home", html.style(read("home.css")))
